@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azure SQL Database Sales Analytics Platform</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-database logo-icon"></i>
+                <div class="logo-text">
+                    <span class="brand">Azure Database</span>
+                    <span class="subbrand">Sales Analytics</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#overview" class="nav-item active" data-tab="overview">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard Overview
+                </a>
+                <a href="#sql-queries" class="nav-item" data-tab="sql-queries">
+                    <i class="fa-solid fa-code"></i> SQL Query Engine
+                </a>
+                <a href="#cohort" class="nav-item" data-tab="cohort">
+                    <i class="fa-solid fa-users-viewfinder"></i> Cohort Retention
+                </a>
+                <a href="#architecture" class="nav-item" data-tab="architecture">
+                    <i class="fa-solid fa-cloud-nodes"></i> Azure Architecture
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="db-status-container">
+                    <span class="status-dot healthy"></span>
+                    <span id="db-status-text">Database: Connecting...</span>
+                </div>
+                <button id="btn-seed" class="btn btn-secondary btn-block">
+                    <i class="fa-solid fa-rotate"></i> Re-run ETL Pipeline
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="dashboard-header">
+                <div>
+                    <h1>Sales Operations Dashboard</h1>
+                    <p class="subtitle">Real-time aggregations & SQL analytical models from Azure Database for PostgreSQL</p>
+                </div>
+                <div class="header-actions">
+                    <span class="last-sync"><i class="fa-solid fa-clock-rotate-left"></i> Last Seeding: <span id="sync-time">Just now</span></span>
+                </div>
+            </header>
+
+            <!-- Dashboard Overview Tab -->
+            <section id="tab-overview" class="tab-content active-tab">
+                <!-- KPI Scorecard -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Total Revenue</span>
+                            <span class="kpi-value" id="kpi-revenue">$0.00</span>
+                        </div>
+                        <div class="kpi-icon icon-revenue">
+                            <i class="fa-solid fa-sack-dollar"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Total Orders</span>
+                            <span class="kpi-value" id="kpi-orders">0</span>
+                        </div>
+                        <div class="kpi-icon icon-orders">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Active Customers</span>
+                            <span class="kpi-value" id="kpi-customers">0</span>
+                        </div>
+                        <div class="kpi-icon icon-customers">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Low Stock Alerts</span>
+                            <span class="kpi-value" id="kpi-alerts">0</span>
+                        </div>
+                        <div class="kpi-icon icon-alerts">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Primary Chart Row -->
+                <div class="grid-2-1">
+                    <div class="card card-chart">
+                        <div class="card-header">
+                            <h3>Revenue & Cumulative Sales Growth</h3>
+                            <span class="badge">Window Functions</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chart-revenue-trend"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="card card-chart">
+                        <div class="card-header">
+                            <h3>Category Performance</h3>
+                            <span class="badge">CTEs & Percentage</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chart-categories"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secondary Row -->
+                <div class="grid-1-1">
+                    <!-- Top Products Table -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Top 5 High-Revenue Products</h3>
+                            <span class="badge">Aggregation & Grouping</span>
+                        </div>
+                        <div class="table-container">
+                            <table id="table-products">
+                                <thead>
+                                    <tr>
+                                        <th>Product Name</th>
+                                        <th>Category</th>
+                                        <th class="text-right">Units Sold</th>
+                                        <th class="text-right">Total Revenue</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td colspan="4" class="text-center">Loading product statistics...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Geographical Sales Distribution -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Regional Sales Distribution</h3>
+                            <span class="badge">Geographic Joins</span>
+                        </div>
+                        <div class="grid-table-chart">
+                            <div class="table-container compact">
+                                <table id="table-geo">
+                                    <thead>
+                                        <tr>
+                                            <th>Country</th>
+                                            <th class="text-right">Orders</th>
+                                            <th class="text-right">Revenue</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td colspan="3" class="text-center">Loading regional details...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SQL Query Browser Tab -->
+            <section id="tab-sql-queries" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Raw Analytical SQL Query Engine</h3>
+                        <p class="subtitle">Inspect the exact high-performance queries running on Azure Database for PostgreSQL</p>
+                    </div>
+                    
+                    <div class="query-browser-layout">
+                        <div class="query-list">
+                            <button class="query-select-btn active" data-query-id="kpis">
+                                <i class="fa-solid fa-list-check"></i> KPI Summaries
+                            </button>
+                            <button class="query-select-btn" data-query-id="revenue">
+                                <i class="fa-solid fa-chart-line"></i> Cumulative Revenue Trend
+                            </button>
+                            <button class="query-select-btn" data-query-id="categories">
+                                <i class="fa-solid fa-chart-pie"></i> Category Market Share (CTEs)
+                            </button>
+                            <button class="query-select-btn" data-query-id="products">
+                                <i class="fa-solid fa-award"></i> Top Selling Products
+                            </button>
+                            <button class="query-select-btn" data-query-id="cohort">
+                                <i class="fa-solid fa-users-viewfinder"></i> Cohort Retention (Complex CTEs)
+                            </button>
+                        </div>
+                        
+                        <div class="query-viewer">
+                            <div class="query-viewer-header">
+                                <span class="viewer-title"><i class="fa-solid fa-file-code"></i> sql_queries.sql</span>
+                                <button class="btn btn-sm btn-outline copy-query-btn"><i class="fa-regular fa-copy"></i> Copy Query</button>
+                            </div>
+                            <pre class="code-block"><code id="code-display">SELECT * FROM customers;</code></pre>
+                            <div class="query-explanation">
+                                <h4>Query Explanation:</h4>
+                                <p id="query-desc">Select customer details.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Cohort Retention Tab -->
+            <section id="tab-cohort" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Customer Cohort Retention Rate Matrix</h3>
+                        <p class="subtitle">Identifies customer behavior and retention cycles over a 120-day span. Calculations performed dynamically via PostgreSQL CTEs.</p>
+                    </div>
+                    
+                    <div class="cohort-matrix-wrapper">
+                        <div class="table-container">
+                            <table id="table-cohort-retention" class="cohort-table">
+                                <thead>
+                                    <!-- Rendered dynamically by javascript -->
+                                </thead>
+                                <tbody>
+                                    <tr><td class="text-center">Loading cohort retention matrix...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Azure Architecture Tab -->
+            <section id="tab-architecture" class="tab-content">
+                <div class="grid-2-1">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Azure Database for PostgreSQL Integration Architecture</h3>
+                        </div>
+                        <div class="card-body architecture-info">
+                            <p>This deployment model showcases professional infrastructure integration standards in Microsoft Azure.</p>
+                            
+                            <h4>1. High-Performance SQL Engine (Azure Database for PostgreSQL)</h4>
+                            <p>The backend stores relational sales data in an **Azure Database for PostgreSQL - Flexible Server** instance. It utilizes connection pooling to maximize resource utilization and speed up API responses.</p>
+                            
+                            <h4>2. Secure Configuration (Azure Key Vault)</h4>
+                            <p>Database credentials, connection strings, host ports, and SSL certificates are housed within **Azure Key Vault**. The FastAPI application running on Azure Container Apps dynamically fetches secrets using a User-Assigned Managed Identity and `DefaultAzureCredential`, guaranteeing that no database passwords are hardcoded in the codebase.</p>
+                            
+                            <h4>3. Scalable Web Apps (Azure Container Apps)</h4>
+                            <p>The Python FastAPI application is packaged as a Docker container, stored in Azure Container Registry (ACR), and deployed on **Azure Container Apps**. This serverless environment scales automatically to zero when idle, saving costs, and scales up horizontally under load.</p>
+
+                            <h4>4. Infrastructure as Code (Terraform)</h4>
+                            <p>We provide standard Terraform configurations inside the `/terraform` folder to deploy the entire stack dynamically. It provisions the Resource Group, Virtual Network & Subnets, Key Vault with Secrets, User Assigned Identity, PostgreSQL Flexible Server, and Container Apps Environment with Container App.</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Azure Technical Stack Summary</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="stack-list">
+                                <div class="stack-item">
+                                    <div class="stack-icon"><i class="fa-brands fa-microsoft"></i></div>
+                                    <div class="stack-details">
+                                        <h5>Azure Database for PostgreSQL</h5>
+                                        <p>Flexible Server engine with private access configuration and auto-scaling storage.</p>
+                                    </div>
+                                </div>
+                                <div class="stack-item">
+                                    <div class="stack-icon"><i class="fa-solid fa-server"></i></div>
+                                    <div class="stack-details">
+                                        <h5>Azure Container Apps</h5>
+                                        <p>Serverless containers for API & frontend deployment with VNet integration.</p>
+                                    </div>
+                                </div>
+                                <div class="stack-item">
+                                    <div class="stack-icon"><i class="fa-solid fa-key"></i></div>
+                                    <div class="stack-details">
+                                        <h5>Azure Key Vault</h5>
+                                        <p>Secure configuration management for sensitive database secrets.</p>
+                                    </div>
+                                </div>
+                                <div class="stack-item">
+                                    <div class="stack-icon"><i class="fa-solid fa-cubes"></i></div>
+                                    <div class="stack-details">
+                                        <h5>Terraform IaC</h5>
+                                        <p>Declarative environment provisioning configurations using azurerm provider.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Seeding Overlay Loader -->
+    <div id="seeding-loader" class="loader-overlay hidden">
+        <div class="loader-container">
+            <i class="fa-solid fa-database fa-spin loader-icon"></i>
+            <h2>ETL Pipeline Seed In Progress...</h2>
+            <p>Truncating PostgreSQL tables, generating mock user demographics, synthesizing transaction arrays, and running analytical queries.</p>
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Entry -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
