@@ -1,0 +1,12 @@
+MICROSOFT AZURE DATABASE FOR POSTGRESQL & ADVANCED SQL ANALYTICS PLATFORM WRITE-UP
+
+I designed and implemented a production-grade Microsoft Azure Sales Analytics Platform (named Azure-SQL-Analytics) that integrates Azure Database for PostgreSQL (Flexible Server 15), serverless containerized services via Azure Container Apps, and secure configuration profiles. The core objective of this project was to establish a high-performance relational analytics database that scales dynamically, maintains absolute network isolation, and delivers real-time business intelligence dashboards.
+
+Architecturally, the backend is built on an isolated Azure Virtual Network (VNet) topology. The PostgreSQL Flexible Server is deployed inside a delegated database subnet with private access only, ensuring traffic is completely isolated from the public internet. Communication between the containerized FastAPI web application and PostgreSQL is securely routed within the VNet using private DNS zone links. To enforce strict compliance standards, zero database credentials or connection strings are hardcoded; the application dynamically fetches the PostgreSQL connection string at boot from Azure Key Vault using a User-Assigned Managed Identity and DefaultAzureCredential.
+
+Within the PostgreSQL database, I designed a normalized multi-table relational schema containing customers, products, orders, and order items, optimized with indexes on high-frequency columns. The platform runs a Python-based ETL pipeline generating 180 days of high-fidelity transactional sales logs. To extract real-time operations intelligence, I authored and implemented complex SQL queries in SQLAlchemy, including:
+1. Daily revenue trends combined with running cumulative sales growth totals using PostgreSQL SUM() OVER (ORDER BY date) window functions.
+2. Category performance, transaction volumes, and global market share percentages utilizing multiple Common Table Expressions (CTEs).
+3. Monthly Customer Cohort Retention rate matrices segmenting user accounts into signup cohorts and tracking repeat transactions over a 120-day timeline.
+
+The frontend is served as a premium glassmorphism dark-mode UI with Chart.js charts mapping KPIs and cumulative sales growth, combined with an interactive SQL Query Browser where clients can inspect raw query execution models.
